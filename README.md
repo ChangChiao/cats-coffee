@@ -57,7 +57,7 @@
   npm run reset-password -- 帳號
   ```
 
-登入相關的程式都在 `lib/auth.js` 和 `api/auth.js`，之後想換成 Google 登入，改這兩個檔案和 `public/cafe.js` 裡的「帳號視窗」即可。
+登入相關的程式都在 `lib/auth.js` 和 `api/auth.js`，之後想換成 Google 登入，改這兩個檔案和 `public/js/ui/account.js` 即可。
 
 ## 在自己電腦上執行
 
@@ -69,6 +69,35 @@ npm run dev
 ```
 
 打開 http://localhost:3000 。`.env` 裡有資料庫密碼，不要上傳或分享，`.gitignore` 已經排除它。
+
+## 程式怎麼分
+
+網頁沒有打包步驟，瀏覽器直接載入 `public/js/` 裡的 ES modules，從 `main.js` 開始。
+
+| 位置 | 內容 |
+| --- | --- |
+| `main.js` | 啟動順序與主迴圈，每一格依序呼叫各區的 `step…` |
+| `game.js`、`cloud.js` | 目前的存檔、和資料庫同步 |
+| `core/` | 底層工具：DOM、SVG、點陣化、聲音、座標 |
+| `data/` | 貓、家具、壁紙、飲料、節日的資料，以及存檔格式 |
+| `world/` | 店裡會動的東西：貓、客人、天氣、小魚乾…… |
+| `ui/` | 視窗和工具列 |
+
+- 每個狀態只由宣告它的檔案修改，其他檔案透過它匯出的函式來改。
+- `core/` 和 `data/` 不能 import 上層的檔案，`npm test` 會檢查。
+- `data/save-format.js` 的欄位已經存在玩家的進度裡，不要改名。
+
+常見的修改：
+
+| 想做什麼 | 改哪裡 |
+| --- | --- |
+| 加一件家具 | `data/furniture.js` 的 `FURNITURE` |
+| 加壁紙或地板 | `data/decor.js` |
+| 加一隻貓 | `data/cats.js` 的 `CATS`，新花色再加到 `world/cat-art.js` 的 `furPattern` |
+| 加飲料 | `data/menu.js` 的 `MENU` 和 `PRICES` |
+| 調整店面等級 | `data/save-format.js` 的 `LEVELS` |
+
+測試：`npm test`（不需要資料庫）。排版：`npx prettier --write public/js public/styles.css api lib scripts tests`。
 
 ## 資料表
 
