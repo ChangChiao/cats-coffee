@@ -8,5 +8,5 @@ export default handler({
     await q('select 1');
     const u = await currentUser(req);
     return { user: u && { name: u.name }, code: !!process.env.SIGNUP_CODE };
-  }
+  },
 });
